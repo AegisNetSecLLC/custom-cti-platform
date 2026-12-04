@@ -1,0 +1,37 @@
+[Unit]
+Description=CTI Platform Backend (Node/Express)
+After=network.target
+
+[Service]
+Type=simple
+User=your-cti-svc
+Group=your-cti-svc
+WorkingDirectory=/opt/your-cti-backend
+ExecStart=/usr/bin/node /opt/your-cti-backend/server.js
+Restart=on-failure
+RestartSec=5
+
+# --- Required ---
+Environment=PORT=4000
+Environment=MAIL_FROM=REPLACE_ME
+Environment=RESEND_API_KEY=REPLACE_ME
+Environment=ALERT_TO=REPLACE_ME
+
+# --- AI assistant (optional — omit all of these to disable it) ---
+Environment=AI_PROVIDER=REPLACE_ME
+Environment=AI_BASE_URL=REPLACE_ME
+Environment=AI_API_KEY=REPLACE_ME
+Environment=AI_MODEL=REPLACE_ME
+Environment=WEB_SEARCH_PROVIDER=none
+Environment=WEB_SEARCH_API_KEY=REPLACE_ME
+
+Environment=NODE_ENV=production
+
+# Hardening: the backend doesn't need broad filesystem or privilege access.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/your-cti-backend/data
+
+[Install]
+WantedBy=multi-user.target

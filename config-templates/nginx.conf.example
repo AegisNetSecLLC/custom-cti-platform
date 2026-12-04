@@ -1,0 +1,63 @@
+# NGINX site config for the CTI platform.
+# Copy to /etc/nginx/sites-available/your-cti, symlink into sites-enabled/, then:
+#   sudo nginx -t && sudo systemctl reload nginx
+#
+# Since the Cloudflare Tunnel (see docs/DNS_AND_TUNNEL.md) terminates public TLS at
+# Cloudflare's edge and connects to this NGINX instance over local HTTPS, this config
+# still needs a cert for the hostname — a free Let's Encrypt cert works fine since
+# cloudflared validates the hostname (originServerName) but requests over the local
+# network, not the public internet, so Let's Encrypt's HTTP-01 challenge still needs
+# port 80 briefly reachable during issuance/renewal (or use Cloudflare's own
+# Origin CA certificate instead, which never requires exposing port 80 at all).
+
+server {
+    server_name cti.your-domain.com;
+
+    # Optional but recommended: bounce any request that doesn't match your real
+    # hostname (e.g. someone hitting the server's raw IP directly) to the canonical
+    # domain, so a stray cert-mismatch warning never shows real content underneath it.
+    if ($host != cti.your-domain.com) {
+        return 301 https://cti.your-domain.com$request_uri;
+    }
+
+    root /var/www/your-cti;
+    index index.html;
+
+    # Proxy everything under /api/ to the Node backend. Nothing else is proxied —
+    # the two static HTML files (index.html, review.html) are served directly by
+    # NGINX from disk, with no Node involvement at all.
+    location /api/ {
+        proxy_pass http://127.0.0.1:4000/api/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        # Revalidate on every load rather than serving a stale cached copy — this
+        # single-file frontend is small enough that this costs nothing in practice,
+        # and it means a deploy is live the instant you've copied the new file.
+        add_header Cache-Control "no-cache" always;
+        try_files $uri $uri/ =404;
+    }
+
+    listen [::]:443 ssl ipv6only=on;
+    listen 443 ssl;
+    ssl_certificate /etc/letsencrypt/live/cti.your-domain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/cti.your-domain.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+}
+
+server {
+    if ($host = cti.your-domain.com) {
+        return 301 https://$host$request_uri;
+    }
+
+    listen 80;
+    listen [::]:80;
+    server_name cti.your-domain.com;
+    return 404;
+}

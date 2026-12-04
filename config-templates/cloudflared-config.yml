@@ -1,0 +1,19 @@
+# Cloudflare Tunnel config. Goes at /etc/cloudflared/config.yml on the server.
+# See docs/DNS_AND_TUNNEL.md for the full setup walkthrough (tunnel creation,
+# authentication, and DNS routing happen before this file is used).
+
+tunnel: YOUR-TUNNEL-ID
+credentials-file: /etc/cloudflared/YOUR-TUNNEL-ID.json
+
+ingress:
+  # Matches the hostname this tunnel should answer for. originRequest.originServerName
+  # must match the Common Name / SAN on the local NGINX certificate, since cloudflared
+  # validates TLS against that name when connecting to localhost.
+  - hostname: cti.your-domain.com
+    service: https://localhost:443
+    originRequest:
+      originServerName: cti.your-domain.com
+
+  # Catch-all: any request that doesn't match a rule above gets a 404 instead of
+  # being silently proxied somewhere unintended.
+  - service: http_status:404
