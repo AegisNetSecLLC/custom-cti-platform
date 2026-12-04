@@ -16,6 +16,20 @@
 | AI assistant | Any OpenAI-compatible chat completions API | Natural-language Q&A over the platform's own data, with tool-calling. |
 | Real threat data | NIST NVD CVE API 2.0, FIRST.org EPSS, public RSS feeds | No fabricated data — everything the platform treats as "live" actually comes from a real source. |
 
+## HTML, JavaScript, and NGINX — what each one is actually doing
+
+Worth being explicit about this, since the frontend here is built differently from most modern web apps, in a way that can look confusing if you're expecting the usual setup.
+
+**The `.html` file is the entire frontend.** Not a template that gets filled in by a server — a complete, self-contained document. Every screen (dashboard, triage, memo builder, settings) is already inside it; the browser just shows and hides different parts as you navigate. There's no router making separate page requests to the server as you click around.
+
+**There is no separate `.js` file.** This is the part that surprises people coming from a typical modern frontend (React, Vue, a bundler, a `src/` folder full of `.js`/`.jsx` files). All of the JavaScript — API calls, rendering logic, form handling, the login flow, everything — lives **inline**, inside `<script>` tags in that same `.html` file. That's a deliberate choice, not an oversight: it means there's no build step, no bundler, no `node_modules` for the frontend, and no version mismatch between a compiled bundle and the HTML that loads it. Deploying a frontend update is copying one file to the server — nothing to compile first.
+
+**NGINX is the web server — it runs no application logic of its own.** Its job here is exactly two things:
+1. Hand out the static files (`index.html`, `review.html`) to a browser that asks for them, exactly as they sit on disk.
+2. Recognize any request starting with `/api/` and forward it to the Node backend running privately on `127.0.0.1:4000`, then relay the response back.
+
+NGINX never touches the database, never runs any of the platform's own code, and has no idea what a "threat memo" or a "CVE" even is — it's purely a traffic director and a file server sitting in front of the real application. The Node backend is the only piece that actually understands the platform's data; NGINX just gets requests to it and files to the browser.
+
 ## Why this stack
 
 - **No build step for the frontend.** A single HTML file with inline `<script>` blocks means there's nothing to compile, bundle, or version-mismatch. Deploying an update is copying one file.
