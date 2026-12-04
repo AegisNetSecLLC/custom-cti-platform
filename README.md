@@ -1,6 +1,6 @@
 # Custom CTI Platform — Installer & Architecture Guide
 
-**Installer version: 1.0.0** — see [CHANGELOG.md](CHANGELOG.md) for what that version number covers, and [Ownership & Maintenance](#ownership--maintenance) below for what it doesn't promise.
+**Installer version: 1.1.0** — see [CHANGELOG.md](CHANGELOG.md) for what that version number covers, and [Ownership & Maintenance](#ownership--maintenance) below for what it doesn't promise.
 
 A self-hosted Cyber Threat Intelligence (CTI) correlation and triage platform: real CVE/KEV ingestion, RSS threat-news monitoring, alert correlation, threat memo generation with a multi-reviewer approval workflow, and an AI research assistant — all running on infrastructure you own, with no vendor lock-in and no recurring per-seat licensing.
 
@@ -97,15 +97,27 @@ In short: this hands you a complete, working design and a real starting codebase
 
 ---
 
+## What's Actually In This Repo
+
+This isn't just documentation — the real, current, working code ships here too:
+
+| File | What it is |
+|---|---|
+| `server.js` + `package.json` | The full Node/Express backend — real CVE/RSS ingestion, accounts, memos, the approval workflow, Share Simulation, the AI assistant endpoint. Same code this guide was written from, generically rebranded (no company name, no real domain baked in). |
+| `index.html` | The complete frontend — every view, fully functional, seeded with placeholder/example data instead of anyone's real alerts or accounts. |
+| `review.html` | The no-login Threat Memo reviewer landing page. |
+
+Copy these three files (plus `package.json`) straight into the paths described in [Server Setup](docs/SERVER_SETUP.md) and [Deployment Checklist](docs/DEPLOYMENT_CHECKLIST.md) — there's a real, running platform under the hood, not just a spec to build from scratch.
+
 ## Quick Start
 
 If you just want the short version:
 
 1. Provision a Linux server (see [Server Setup](docs/SERVER_SETUP.md) for specs).
 2. Install Node.js, NGINX, and `cloudflared` (see [Deployment Checklist](docs/DEPLOYMENT_CHECKLIST.md)).
-3. Deploy the backend (Express + better-sqlite3) and point NGINX at it.
+3. Deploy `server.js` + `package.json` from this repo and point NGINX at it.
 4. Delegate your domain's DNS to Cloudflare and stand up a tunnel (see [DNS & Tunnel](docs/DNS_AND_TUNNEL.md)) — no router/firewall changes needed.
 5. Configure an email relay (see [Email](docs/EMAIL.md)) and an AI provider (see [AI Assistant](docs/AI_ASSISTANT.md)).
-6. Deploy the frontend as a static file served by NGINX alongside the API proxy.
+6. Deploy `index.html` and `review.html` from this repo as static files served by NGINX alongside the API proxy.
 
 Full detail on every one of those steps is in the linked docs above.

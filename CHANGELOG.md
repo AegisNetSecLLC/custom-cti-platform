@@ -4,6 +4,13 @@ This tracks what capability set each version of this installer/reference-archite
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Versions are the **installer's own version**, not tied to any particular deployment's internal app version — your fork will diverge from this the moment you start customizing it, and that's expected.
 
+## [1.1.0]
+
+### Added
+- **The actual code now ships in this repo** — `server.js`, `package.json`, `index.html`, and `review.html` are the real, current, working platform (generically rebranded — no company name or real domain baked in), not just a spec to build from scratch. See [What's Actually In This Repo](README.md#whats-actually-in-this-repo).
+- Blast Radius / Attack Path simulations (portal and shared links alike) always start at step 1, instead of occasionally opening mid-chain.
+- Zero Day Demo now auto-drafts a real Threat Memo for its simulated incident, so Share Simulation's "include the Threat Memo" option has real content to show immediately.
+
 ## [1.0.0] — Baseline Release
 
 The starting capability set this installer is built around.
