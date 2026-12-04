@@ -1,5 +1,7 @@
 # Custom CTI Platform — Installer & Architecture Guide
 
+**Installer version: 1.0.0** — see [CHANGELOG.md](CHANGELOG.md) for what that version number covers, and [Ownership & Maintenance](#ownership--maintenance) below for what it doesn't promise.
+
 A self-hosted Cyber Threat Intelligence (CTI) correlation and triage platform: real CVE/KEV ingestion, RSS threat-news monitoring, alert correlation, threat memo generation with a multi-reviewer approval workflow, and an AI research assistant — all running on infrastructure you own, with no vendor lock-in and no recurring per-seat licensing.
 
 This repo is a **deployment guide and reference architecture**, not a packaged one-click installer. It documents, in full, everything a sysadmin or small security team needs to stand up their own instance on a server of their choosing — any cloud VM, a home lab box, a company-owned server — and connect it to their own domain.
@@ -55,6 +57,8 @@ Nothing is exposed inbound except the Cloudflare tunnel's own outbound connectio
 - [Security Hardening](docs/SECURITY.md) — what's already built in, and what to review before going live
 - [Deployment Checklist](docs/DEPLOYMENT_CHECKLIST.md) — the exact order of operations, start to finish
 - [config-templates/](config-templates/) — copy-paste starting points for NGINX, systemd, and the tunnel config
+- [CHANGELOG.md](CHANGELOG.md) — what capability set each installer version covers
+- [Ownership & Maintenance](#ownership--maintenance) — what you're responsible for once you deploy this
 
 ---
 
@@ -73,6 +77,23 @@ This repo is intentionally generic. To make it yours:
 2. Rename the systemd service (`your-cti-backend.service`) and the install directory (`/opt/your-cti-backend`) to whatever you prefer — just keep them consistent across every config file that references them.
 3. Pick your own favicon, color palette, and typography in the frontend file — none of that is covered here since it's purely cosmetic.
 4. Update the copyright holder name in [LICENSE](LICENSE) (MIT by default — swap it for whatever license your organization prefers).
+
+---
+
+## Ownership & Maintenance
+
+Read this before you deploy.
+
+**This repo is a starting point, not a managed product.** It's published publicly, under the MIT license, specifically so anyone can take it and build on it — but once you clone it and deploy it, **it's entirely yours to run and maintain.** There is no update channel, no support contract, and no ongoing relationship with whoever wrote this. We will not be patching, monitoring, or updating any instance anyone else has deployed from this repo.
+
+Concretely, that means:
+
+- **Dependency updates are on you.** Node packages, the OS, NGINX, `cloudflared` — all of it. Run `npm audit`, watch for security advisories, and patch on your own schedule. See [Security Hardening](docs/SECURITY.md).
+- **New capabilities added to this reference architecture in the future *may* show up here as new versions** (tracked in [CHANGELOG.md](CHANGELOG.md)) — but nothing pushes those updates to a deployment that already exists. If a new version is published and you want it, that's a manual pull/merge into your own fork, the same as adopting any other open-source project's new release. Expect real conflicts if you've customized the frontend or backend, since this isn't designed as an auto-updating system.
+- **Your data, your backups, your responsibility.** The SQLite database, your email provider account, your AI provider account, your Cloudflare account — all of these are things you create and control. Nothing here phones home to us, and we have no access to, or visibility into, anything you deploy.
+- **If you find a bug in this reference architecture itself** (not your own deployment's configuration), feel free to open an issue or a pull request against this repo — contributions that benefit everyone using this as a starting point are welcome. That's different from requesting support for your specific running instance, which isn't something this project provides.
+
+In short: this hands you a complete, working design and a real starting codebase. From the moment you deploy it, keeping it running, secure, and up to date is in the builder's hands — yours.
 
 ---
 
