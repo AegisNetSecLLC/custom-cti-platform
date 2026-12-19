@@ -12,6 +12,34 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@8/build/index.umd.js"></script>
+  <script>
+    /* Q5 — High-contrast mode. Runs in <head>, before first paint, so a user who has it
+       on never sees a flash of the normal theme. Priority: the user's saved choice wins;
+       with no saved choice, follow the OS "increase contrast" setting (prefers-contrast). */
+    (function () {
+      try {
+        var saved = localStorage.getItem('cti.theme.highContrast');
+        var osWantsMore = window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches;
+        if (saved === 'on' || (saved === null && osWantsMore)) document.documentElement.classList.add('theme-hc');
+      } catch (e) { /* storage blocked (private mode etc.) — just use the normal theme */ }
+    })();
+    function syncHighContrastButton() {
+      var on = document.documentElement.classList.contains('theme-hc');
+      var btn = document.getElementById('btnHighContrast');
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.title = 'High-contrast mode: ' + (on ? 'ON' : 'off') + ' (click to toggle)';
+    }
+    function toggleHighContrast(force) {
+      var root = document.documentElement;
+      var on = (typeof force === 'boolean') ? force : !root.classList.contains('theme-hc');
+      root.classList.toggle('theme-hc', on);
+      try { localStorage.setItem('cti.theme.highContrast', on ? 'on' : 'off'); } catch (e) {}
+      syncHighContrastButton();
+      if (typeof showToast === 'function') showToast('High-contrast mode ' + (on ? 'on' : 'off'), 'success');
+    }
+    document.addEventListener('DOMContentLoaded', syncHighContrastButton);
+  </script>
   <style>
     /* Typography — a real, loaded pairing instead of the OS-default sans/mono stacks
        Tailwind falls back to. IBM Plex Sans/Mono are drawn/released as one family, so the
@@ -188,7 +216,7 @@
     /* Q2 — card and row borders. slate-800 (#1e293b) is only 1.36:1 against the page, so
        cards dissolved into the background. #2d3b52 still reads as a quiet hairline. */
     html body .border-slate-800 { border-color: #2d3b52; }
-    html body [class*="border-slate-800/"] { border-color: rgba(45, 59, 82, 0.8); }
+    html body [class^="border-slate-800/"], html body [class*=" border-slate-800/"] { border-color: rgba(45, 59, 82, 0.8); }
 
     /* Q3 — room under the content so the floating Ask T button (fixed, bottom:22px,
        ~48px tall) never sits on top of the last row's CVSS score / expand chevron. */
@@ -206,6 +234,62 @@
     html body label.font-mono,
     html body select.font-mono,
     html body #btnResetRefineFilters { font-family: var(--font-sans) !important; }
+
+    /* ==========================================
+       Q5 — HIGH-CONTRAST MODE. Everything below only applies while <html> has the
+       "theme-hc" class (header "Contrast" button, saved in localStorage, or auto-on from
+       the OS "increase contrast" setting). Selectors are "html:where(.theme-hc) body .x":
+       specificity 0,1,2 — identical to the readability pass, so being later in the file
+       wins over it, while hover:/focus: variants (0,2,0) still win over this. The normal
+       theme is completely untouched when the class is absent.
+       ========================================== */
+
+    /* Surfaces: flat and solid. See-through cards and the ambient glow lower contrast.
+       ^= / " x" selectors so hover:bg-slate-800/50 etc. are not caught. */
+    html:where(.theme-hc) body { background: #000; background-image: none; }
+    html:where(.theme-hc) body .grid-pattern { background-image: none; }
+    html:where(.theme-hc) body main, html:where(.theme-hc) body .bg-\[\#07090e\] { background-color: #000; }
+    html:where(.theme-hc) body .bg-\[\#090d16\], html:where(.theme-hc) body .bg-\[\#0b0f19\], html:where(.theme-hc) body .bg-\[\#0d1119\] { background-color: #05070c; }
+    html:where(.theme-hc) body [class^="bg-slate-900/"], html:where(.theme-hc) body [class*=" bg-slate-900/"], html:where(.theme-hc) body .bg-slate-900 { background-color: #0b1220; }
+    html:where(.theme-hc) body [class^="bg-slate-950/"], html:where(.theme-hc) body [class*=" bg-slate-950/"], html:where(.theme-hc) body .bg-slate-950 { background-color: #02040a; background-image: none; }
+    html:where(.theme-hc) body [class^="bg-slate-800/"], html:where(.theme-hc) body [class*=" bg-slate-800/"] { background-color: #1e293b; }
+
+    /* Text: every gray step moves to near-white (13–17:1), keeping a small hierarchy. */
+    html:where(.theme-hc) body .text-slate-300 { color: #f8fafc; }
+    html:where(.theme-hc) body .text-slate-400 { color: #f1f5f9; }
+    html:where(.theme-hc) body .text-slate-500 { color: #e2e8f0; }
+    html:where(.theme-hc) body .text-slate-600 { color: #cbd5e1; }
+    html:where(.theme-hc) body [class*="placeholder-slate-"]::placeholder { color: #cbd5e1; }
+
+    /* Accent text: the 300/400 tints become 200 (lighter, higher contrast on black). */
+    html:where(.theme-hc) body .text-cyan-300, html:where(.theme-hc) body .text-cyan-400 { color: #a5f3fc; }
+    html:where(.theme-hc) body .text-rose-300, html:where(.theme-hc) body .text-rose-400 { color: #fecdd3; }
+    html:where(.theme-hc) body .text-amber-300, html:where(.theme-hc) body .text-amber-400 { color: #fde68a; }
+    html:where(.theme-hc) body .text-emerald-300, html:where(.theme-hc) body .text-emerald-400 { color: #a7f3d0; }
+    html:where(.theme-hc) body .text-purple-300, html:where(.theme-hc) body .text-purple-400 { color: #e9d5ff; }
+
+    /* Borders: clearly visible outlines on every card, row, input and pill. The ^= / " x"
+       selectors match whole class names only, so focus:border-cyan-500 etc. are not caught. */
+    html:where(.theme-hc) body .border-slate-800, html:where(.theme-hc) body [class^="border-slate-800/"], html:where(.theme-hc) body [class*=" border-slate-800/"] { border-color: #64748b; }
+    html:where(.theme-hc) body .border-slate-700, html:where(.theme-hc) body [class^="border-slate-700/"], html:where(.theme-hc) body [class*=" border-slate-700/"] { border-color: #94a3b8; }
+    html:where(.theme-hc) body [class^="border-cyan-"], html:where(.theme-hc) body [class*=" border-cyan-"] { border-color: #22d3ee; }
+    html:where(.theme-hc) body [class^="border-rose-"], html:where(.theme-hc) body [class*=" border-rose-"] { border-color: #fb7185; }
+    html:where(.theme-hc) body [class^="border-amber-"], html:where(.theme-hc) body [class*=" border-amber-"] { border-color: #fbbf24; }
+    html:where(.theme-hc) body [class^="border-emerald-"], html:where(.theme-hc) body [class*=" border-emerald-"] { border-color: #34d399; }
+    html:where(.theme-hc) body [class^="border-purple-"], html:where(.theme-hc) body [class*=" border-purple-"] { border-color: #c084fc; }
+
+    /* Keyboard focus: a thick yellow ring nobody can miss (yellow is the classic HC focus color). */
+    html.theme-hc :focus-visible { outline: 3px solid #fde047 !important; outline-offset: 2px !important; }
+
+    /* Ask T panel uses its own hardcoded colors, so it needs direct overrides. */
+    html.theme-hc #askT-head small { color: #e2e8f0 !important; }
+    html.theme-hc #askT-panel { background: #000; border-color: #94a3b8; }
+    html.theme-hc #askT-head, html.theme-hc #askT-input { background: #05070c; border-color: #64748b; }
+    html.theme-hc .askT-t { background: #0b1220; border-color: #64748b; }
+    html.theme-hc .askT-trace { opacity: 1; color: #99f6e4; }
+
+    /* The toggle shows its state: yellow when high contrast is on. */
+    html.theme-hc #btnHighContrast { color: #fde047; border-color: #fde047; background-color: rgba(253, 224, 71, 0.12); }
   </style>
 </head>
 <body class="text-slate-200 antialiased font-sans h-screen overflow-hidden flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -271,6 +355,10 @@
 
     <!-- Right Actions -->
     <div class="flex items-center gap-2" id="headerRightActions">
+      <button type="button" id="btnHighContrast" onclick="toggleHighContrast()" aria-pressed="false" aria-label="Toggle high-contrast mode" title="High-contrast mode: off (click to toggle)" class="hc-toggle text-xs flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/60 hover:bg-slate-700 text-slate-300 border border-slate-700 transition whitespace-nowrap">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path></svg>
+        <span class="hidden md:inline">Contrast</span>
+      </button>
       <button data-write-action onclick="triggerSimulation()" class="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition whitespace-nowrap">
         <svg class="w-3.5 h-3.5 text-cyan-400 animate-spin shrink-0" id="simSpinner" style="display:none;" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
         <span id="simBtnText">Zero Day Demo</span>
@@ -305,9 +393,11 @@
             </button>
           </div>
           <nav class="space-y-1">
-            <button onclick="switchTab('overview')" id="nav-overview" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition">
-              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-              <span class="nav-label">Home</span>
+            <button onclick="switchTab('overview')" id="nav-overview" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span class="nav-label">Home</span>
+              </span>
             </button>
 
             <div class="nav-group-label px-2 pt-4 pb-1 text-[10px] font-semibold text-slate-600 tracking-widest uppercase font-mono">Monitor</div>
