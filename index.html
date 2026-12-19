@@ -161,6 +161,51 @@
     /* Sidebar nav: a touch of transition polish on the item that's already styled active
        by JS, so switching tabs feels less like a hard cut. */
     .nav-item { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+
+    /* ==========================================
+       READABILITY PASS (Q1–Q4) — same approach as the site-wide pass above: override the
+       repeated Tailwind classes instead of editing hundreds of call sites in markup/JS.
+       Selectors are written as "html body .x" (specificity 0,1,2) so they beat Tailwind's
+       base utility (0,1,0) but still LOSE to hover:/focus: variants (0,2,0), which keeps
+       every existing hover and focus state working. No !important on colors for that reason.
+       Contrast numbers below are measured against the app's #07090e / #090d16 surfaces.
+       ========================================== */
+
+    /* Q1a — muted text. slate-600 (#475569) measured 2.6:1 and slate-500 (#64748b) 4.1:1,
+       both under the WCAG AA 4.5:1 minimum. New values keep the same three-step hierarchy
+       (slate-400 > "500" > "600") but every step now passes: ~6.3:1 and ~5.6:1. */
+    html body .text-slate-500 { color: #8494aa; }
+    html body .text-slate-600 { color: #7c8ba1; }
+    #askT-head small { color: #8494aa !important; }
+
+    /* Q1b — 12px floor. 10px/11px text (sidebar group labels, REFINE:, CVSS, badges) is
+       below comfortable reading size on a dark UI, especially in monospace. */
+    html body .text-\[10px\], html body .text-\[11px\] { font-size: 12px; }
+
+    /* Q1c — white count on the rose notification dot measured 3.7:1; rose-600 gives 4.7:1. */
+    html body .bg-rose-500.text-white { background-color: #e11d48; }
+
+    /* Q2 — card and row borders. slate-800 (#1e293b) is only 1.36:1 against the page, so
+       cards dissolved into the background. #2d3b52 still reads as a quiet hairline. */
+    html body .border-slate-800 { border-color: #2d3b52; }
+    html body [class*="border-slate-800/"] { border-color: rgba(45, 59, 82, 0.8); }
+
+    /* Q3 — room under the content so the floating Ask T button (fixed, bottom:22px,
+       ~48px tall) never sits on top of the last row's CVSS score / expand chevron. */
+    main.overflow-y-auto { padding-bottom: 6rem; }
+
+    /* Q4 — monospace for DATA only (CVE IDs, scores, hosts, IPs, versions, risk pills).
+       UI chrome — section labels, filter/tab buttons, form labels, dropdowns, sidebar
+       tags — switches to IBM Plex Sans, which reads far better at small sizes. The
+       !important is required because the base .font-mono rule above uses it. */
+    html body .font-mono.uppercase,
+    html body .filter-chip.font-mono,
+    html body .conn-filter-tab.font-mono,
+    html body .settings-tab.font-mono,
+    html body .nav-label.font-mono,
+    html body label.font-mono,
+    html body select.font-mono,
+    html body #btnResetRefineFilters { font-family: var(--font-sans) !important; }
   </style>
 </head>
 <body class="text-slate-200 antialiased font-sans h-screen overflow-hidden flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
