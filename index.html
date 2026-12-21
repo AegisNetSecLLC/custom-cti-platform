@@ -1365,7 +1365,7 @@
                  of crushing the Detail column. -->
             <div class="overflow-x-auto rounded-lg border border-slate-800">
               <table class="w-full min-w-[760px] text-left">
-                <thead class="bg-slate-950/70 text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                <thead class="bg-slate-950/70 text-[12px] font-mono uppercase tracking-wider text-slate-400">
                   <tr>
                     <th scope="col" class="px-3 py-2 font-medium w-[170px]">When</th>
                     <th scope="col" class="px-3 py-2 font-medium w-[170px]">User</th>
@@ -3062,7 +3062,7 @@
         .reverse();
 
       if (entries.length === 0) {
-        list.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-[13px] font-mono text-slate-500">${query ? 'No activity matches that filter.' : 'No activity recorded yet.'}</td></tr>`;
+        list.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-[14px] font-mono text-slate-400">${query ? 'No activity matches that filter.' : 'No activity recorded yet.'}</td></tr>`;
         if (paginationEl) paginationEl.innerHTML = '';
         return;
       }
@@ -3074,19 +3074,19 @@
         const when = new Date(entry.at);
         const whenLabel = when.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
         return `
-        <tr class="hover:bg-slate-800/30 transition">
-          <td class="px-3 py-2.5 align-top whitespace-nowrap" title="${escapeHtml(when.toISOString())}">
-            <div class="text-[12px] text-slate-300 font-mono">${escapeHtml(whenLabel)}</div>
-            <div class="text-[11px] text-slate-600 font-mono">${escapeHtml(timeAgo(entry.at))}</div>
+        <tr class="even:bg-slate-900/40 hover:bg-slate-800/40 transition">
+          <td class="px-3 py-3 align-top whitespace-nowrap" title="${escapeHtml(when.toISOString())}">
+            <div class="text-[13px] text-slate-200 font-mono">${escapeHtml(whenLabel)}</div>
+            <div class="text-[12px] text-slate-400 font-mono">${escapeHtml(timeAgo(entry.at))}</div>
           </td>
-          <td class="px-3 py-2.5 align-top text-[12px] text-slate-400 font-mono whitespace-nowrap">${escapeHtml(entry.actor || 'System')}</td>
-          <td class="px-3 py-2.5 align-top">
+          <td class="px-3 py-3 align-top text-[14px] text-slate-300 font-medium whitespace-nowrap">${escapeHtml(entry.actor || 'System')}</td>
+          <td class="px-3 py-3 align-top">
             <div class="flex items-center gap-2">
               <span class="shrink-0 flex">${CHANGE_TYPE_ICON[entry.type] || '<span class="inline-block h-2 w-2 rounded-full bg-slate-600"></span>'}</span>
-              <span class="text-[13px] text-slate-200 font-medium">${escapeHtml(entry.type)}</span>
+              <span class="text-[14px] text-slate-100 font-semibold">${escapeHtml(entry.type)}</span>
             </div>
           </td>
-          <td class="px-3 py-2.5 align-top text-[12px] text-slate-400 break-words">${escapeHtml(entry.summary)}</td>
+          <td class="px-3 py-3 align-top text-[14px] text-slate-300 leading-relaxed break-words">${escapeHtml(entry.summary)}</td>
         </tr>`;
       }).join('');
       if (paginationEl) paginationEl.innerHTML = page.html;
