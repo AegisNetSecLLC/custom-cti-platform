@@ -1352,15 +1352,30 @@
         </div>
         </div>
 
-        <div id="settingsPane-audit" class="max-w-xl hidden">
+        <div id="settingsPane-audit" class="hidden">
         <div class="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden">
           <div class="p-3 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between gap-3">
             <span class="text-sm font-semibold text-slate-200">Audit Log <span class="text-[11px] text-slate-500 font-normal">(persists in this browser)</span></span>
             <button type="button" data-write-action onclick="clearAuditLog()" class="text-[12px] text-slate-500 hover:text-rose-400 font-mono transition">Clear</button>
           </div>
           <div class="p-4 space-y-3">
-            <input id="auditLogFilter" type="text" oninput="currentPageNum.audit = 1; renderAuditLogList(this.value)" class="w-full px-3 py-2 rounded-lg bg-slate-950/80 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-cyan-500" placeholder="Filter by action, detail, or user...">
-            <div class="space-y-1.5" id="auditLogList"></div>
+            <input id="auditLogFilter" type="text" oninput="currentPageNum.audit = 1; renderAuditLogList(this.value)" class="w-full max-w-md px-3 py-2 rounded-lg bg-slate-950/80 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-cyan-500" placeholder="Filter by action, detail, or user...">
+            <!-- Full-width table: logs are the one Settings view that genuinely benefits from the
+                 width (more columns, less wrapping). Scrolls sideways on narrow screens instead
+                 of crushing the Detail column. -->
+            <div class="overflow-x-auto rounded-lg border border-slate-800">
+              <table class="w-full min-w-[760px] text-left">
+                <thead class="bg-slate-950/70 text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th scope="col" class="px-3 py-2 font-medium w-[170px]">When</th>
+                    <th scope="col" class="px-3 py-2 font-medium w-[170px]">User</th>
+                    <th scope="col" class="px-3 py-2 font-medium w-[250px]">Action</th>
+                    <th scope="col" class="px-3 py-2 font-medium">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogList" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
             <div id="auditLogPagination"></div>
           </div>
         </div>
@@ -3047,25 +3062,33 @@
         .reverse();
 
       if (entries.length === 0) {
-        list.innerHTML = `<div class="p-4 text-center text-[13px] font-mono text-slate-500 border border-dashed border-slate-800 rounded-lg">${query ? 'No activity matches that filter.' : 'No activity recorded yet.'}</div>`;
+        list.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-[13px] font-mono text-slate-500">${query ? 'No activity matches that filter.' : 'No activity recorded yet.'}</td></tr>`;
         if (paginationEl) paginationEl.innerHTML = '';
         return;
       }
 
       const page = paginate('audit', entries.length);
-      list.innerHTML = entries.slice(page.startIdx, page.endIdx).map(entry => `
-        <div class="flex items-start gap-2.5 px-3 py-2 rounded-lg bg-slate-950/50 border border-slate-800/80">
-          <span class="mt-1.5">${CHANGE_TYPE_ICON[entry.type] || '<span class="inline-block h-2 w-2 rounded-full bg-slate-600"></span>'}</span>
-          <div class="flex-1 min-w-0">
-            <div class="text-[13px] text-slate-200 font-medium">${entry.type}</div>
-            <div class="text-[12px] text-slate-500">${entry.summary}</div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-[11px] text-slate-500 font-mono">${entry.actor || 'System'}</div>
-            <div class="text-[11px] text-slate-600 font-mono">${timeAgo(entry.at)}</div>
-          </div>
-        </div>
-      `).join('');
+      // Every field is escaped: summaries carry user-typed text (display names, connector
+      // names, email recipients), and this is rendered with innerHTML.
+      list.innerHTML = entries.slice(page.startIdx, page.endIdx).map(entry => {
+        const when = new Date(entry.at);
+        const whenLabel = when.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        return `
+        <tr class="hover:bg-slate-800/30 transition">
+          <td class="px-3 py-2.5 align-top whitespace-nowrap" title="${escapeHtml(when.toISOString())}">
+            <div class="text-[12px] text-slate-300 font-mono">${escapeHtml(whenLabel)}</div>
+            <div class="text-[11px] text-slate-600 font-mono">${escapeHtml(timeAgo(entry.at))}</div>
+          </td>
+          <td class="px-3 py-2.5 align-top text-[12px] text-slate-400 font-mono whitespace-nowrap">${escapeHtml(entry.actor || 'System')}</td>
+          <td class="px-3 py-2.5 align-top">
+            <div class="flex items-center gap-2">
+              <span class="shrink-0 flex">${CHANGE_TYPE_ICON[entry.type] || '<span class="inline-block h-2 w-2 rounded-full bg-slate-600"></span>'}</span>
+              <span class="text-[13px] text-slate-200 font-medium">${escapeHtml(entry.type)}</span>
+            </div>
+          </td>
+          <td class="px-3 py-2.5 align-top text-[12px] text-slate-400 break-words">${escapeHtml(entry.summary)}</td>
+        </tr>`;
+      }).join('');
       if (paginationEl) paginationEl.innerHTML = page.html;
     }
 
